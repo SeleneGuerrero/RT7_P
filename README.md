@@ -28,6 +28,16 @@ Minimal vanilla JS + Spring Boot project to practice unit tests.
 - HTML5/CSS3
 - Jest (testing)
 
+**Frontend available at:** `http://localhost:5173`
+
+#### Run Frontend Tests
+
+```bash
+cd frontend
+npm test
+npm run test:coverage  # With coverage report
+```
+
 ## Setup and Execution
 
 ### Backend
@@ -69,6 +79,57 @@ npm install
 npm run serve
 ```
 
+**Frontend available at:** `http://localhost:5173`
+
+#### Run Frontend Tests
+
+```bash
+cd frontend
+npm test
+npm run test:coverage  # With coverage report
+```
+
+### Project Structure
+
+```bash
+BookingMx/
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/bookingmx/reservations/
+│   │   │   │   ├── controller/
+│   │   │   │   │   ├── ReservationController.java
+│   │   │   │   │   └── GlobalExceptionHandler.java
+│   │   │   │   ├── service/
+│   │   │   │   │   └── ReservationService.java      ← FIXED (@Service)
+│   │   │   │   ├── model/
+│   │   │   │   ├── dto/
+│   │   │   │   ├── repo/
+│   │   │   │   └── exception/
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   │       └── java/
+│   │           └── ReservationServiceTest.java
+│   ├── pom.xml
+│   └── TESTING_NOTES.md
+│
+├── frontend/
+│   ├── js/
+│   │   ├── graph.js
+│   │   ├── api.js
+│   │   └── graph.test.js
+│   ├── app.js                                       ← UPDATED
+│   ├── index.html
+│   ├── styles.css
+│   ├── package.json
+│   ├── jest.config.js
+│   ├── .gitignore
+│   └── JEST_TEST_SETUP.md
+│
+└── README.md
+```
+
 ---
 
 ### Issues Fixed
@@ -79,8 +140,8 @@ Backend
 
 **Solution:**
 
-```bash
-// filepath: [ReservationService.java](http://_vscodecontentref_/0)
+```java
+// filepath: [ReservationService.java]
 package com.bookingmx.reservations.service;
 
 import org.springframework.stereotype.Service;
@@ -97,5 +158,40 @@ public class ReservationService {
     }
 
     // ...existing code...
+}
+```
+
+Frontend
+**Issue 2: Cancel Button Visible After Cancellation**
+**Problem:** The "Cancel Reservation" button remained visible after cancelling a reservation.
+
+**Solution:**
+
+```javascript
+// filepath: frontend/app.js
+async function cancelReservation(id) {
+  if (!confirm("Are you sure you want to cancel this reservation?")) return;
+
+  try {
+    const data = await updateReservationStatus(id, "CANCELLED");
+
+    // Update UI
+    const card = document.querySelector(`[data-reservation-id="${id}"]`);
+    if (card) {
+      const statusBadge = card.querySelector(".status-badge");
+      statusBadge.textContent = "CANCELLED";
+      statusBadge.className = "status-badge status-cancelled";
+
+      // NEW: Hide cancel button
+      const cancelBtn = card.querySelector(".btn-cancel");
+      if (cancelBtn) {
+        cancelBtn.style.display = "none"; // ← ADDED
+      }
+    }
+
+    alert("Reservation cancelled successfully");
+  } catch (error) {
+    alert("Error cancelling: " + error.message);
+  }
 }
 ```
